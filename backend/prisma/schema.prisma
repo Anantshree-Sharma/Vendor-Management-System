@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Vendor {
+  vendor_id             Int      @id @default(autoincrement())
+  vendor_name           String
+  vendor_contact_number String
+  vendor_address        String
+  total_amount          Float    @default(0)
+  pending_amount        Float    @default(0)
+  status                Status   @default(Paid)
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  //Each vendor can have multiple transtions
+  transactions Transaction[]
+}
+
+model Transaction {
+  transaction_id   Int      @id @default(autoincrement())
+  bill_amount      Float
+  transaction_date DateTime @default(now())
+  bill_file_url    String?     // optional file path or URL
+  created_at       DateTime    @default(now())
+  updated_at       DateTime    @updatedAt
+
+  // Relation with Vendor
+  vendor_id Int
+  vendor    Vendor @relation(fields: [vendor_id], references: [vendor_id] ,onDelete: Cascade)
+}
+
+// Enum for transaction status
+enum Status {
+  Paid
+  Pending
+  Partial
+}
