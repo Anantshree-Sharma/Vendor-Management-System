@@ -284,9 +284,70 @@ GET /vendor/list?page=1
 
 ---
 
+### 5. Export Vendor to PDF
+
+**GET** `/vendor/export/pdf/:id`
+
+Exports a vendor's information to a PDF file.
+
+#### URL Parameters
+
+- `id` (integer, required) - The vendor ID
+
+#### Request Example
+
+```
+GET /vendor/export/pdf/1
+```
+
+#### Success Response
+
+**Status Code:** `200 OK`
+
+**Content-Type:** `application/pdf`
+
+**Content-Disposition:** `attachment; filename=vendor_{id}.pdf`
+
+Returns a PDF file containing:
+
+- Vendor ID
+- Vendor Name
+- Contact Number
+- Address
+- Total Amount
+- Pending Amount
+- Status
+
+#### Error Responses
+
+**Status Code:** `404 Not Found`
+
+```json
+{
+  "error": "not found"
+}
+```
+
+**Status Code:** `500 Internal Server Error`
+
+```json
+{
+  "error": "Failed to export vendor to PDF"
+}
+```
+
+#### Notes
+
+- This endpoint generates a PDF report for a specific vendor
+- The PDF is returned as a downloadable attachment
+- Uses PDFDocument library for PDF generation
+- File naming convention: `vendor_{vendor_id}.pdf`
+
+---
+
 ### Transaction Management
 
-### 5. Upload Bill
+### 6. Upload Bill
 
 **POST** `/transaction/:id`
 
@@ -368,7 +429,7 @@ curl -X POST http://localhost:3000/api/v1/transaction/1 \
 
 ---
 
-### 6. Fetch All Bills for Vendor
+### 7. Fetch All Bills for Vendor
 
 **GET** `/transaction/list/:id`
 
@@ -538,6 +599,12 @@ curl -X DELETE http://localhost:3000/api/v1/vendor/delete/1
 curl -X GET "http://localhost:3000/api/v1/vendor/list?page=1"
 ```
 
+### Export vendor to PDF
+
+```bash
+curl -X GET http://localhost:3000/api/v1/vendor/export/pdf/1
+```
+
 ### Upload a bill for vendor
 
 ```bash
@@ -572,3 +639,5 @@ curl -X GET http://localhost:3000/api/v1/transaction/list/1
 7. **Date Handling**: Transaction dates are stored as DateTime objects and should be provided in ISO format.
 
 8. **Transaction Ordering**: Transaction records are returned in descending order by transaction_id (newest first) to match the vendor list ordering pattern.
+
+9. **PDF Export**: The vendor PDF export feature uses PDFDocument library to generate downloadable vendor reports with all essential vendor information.
